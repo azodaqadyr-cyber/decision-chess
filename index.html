@@ -1,1 +1,342 @@
-https://decision-chess--azodaqadyr.replit.app
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision Chess</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1020;
+      color: white;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+    h1 {
+      font-size: 42px;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+    }
+    .card {
+      background: rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .board {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      overflow: hidden;
+      border-radius: 18px;
+      margin: auto;
+    }
+    .square {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      cursor: pointer;
+    }
+    .light { background: #e7d7bd; }
+    .dark { background: #7a4f35; }
+    .selected { outline: 4px solid #f59e0b; outline-offset: -4px; }
+    button {
+      background: #b91c1c;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 6px 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      margin: 4px;
+      font-size: 13px;
+    }
+    .insight {
+      background: rgba(255,255,255,0.08);
+      border-left: 4px solid #f59e0b;
+      padding: 12px;
+      border-radius: 14px;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .move {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+    .price {
+      border: 1px solid rgba(245,158,11,0.5);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    @media (max-width: 850px) {
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Decision Chess</h1>
+    <p class="subtitle">AI chess coach for better decisions, not just better moves.</p>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h2>Train your thinking through chess</h2>
+      <p>
+        Decision Chess turns every game into a decision-making report. 
+        Instead of only saying who won, the product explains your risk style,
+        missed opportunities, and thinking patterns.
+      </p>
+      <span class="badge">AI Coach</span>
+      <span class="badge">Risk Profile</span>
+      <span class="badge">City Leaderboard</span>
+      <span class="badge">Pro Learning Path</span>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Play vs AI</h2>
+        <p class="subtitle">Click a white piece, then choose a highlighted square.</p>
+        <button onclick="resetGame()">New Game</button>
+        <div id="board" class="board"></div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>AI Coach</h2>
+          <div id="coach" class="insight">
+            Make a few moves to generate your first decision insight.
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <h2>Decision Profile</h2>
+          <p>Risk score: <strong id="risk">42</strong>/100</p>
+          <p id="profile">Balanced beginner. You combine safety with initiative.</p>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <h2>Move History</h2>
+          <div id="moves"></div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <h2>City Leaderboard</h2>
+          <div class="move"><span>1. Aruzhan — Almaty</span><strong>1840</strong></div>
+          <div class="move"><span>2. Dias — Almaty</span><strong>1715</strong></div>
+          <div class="move"><span>3. Azoda — Almaty</span><strong>1680</strong></div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <h2>Upgrade to Pro</h2>
+          <div class="price">
+            <strong>$7/month</strong>
+            <p>Deep AI analysis, personalized learning path, and decision drills.</p>
+            <button>Upgrade to Pro</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const pieces = {
+  r: "♜", n: "♞", b: "♝", q: "♛", k: "♚", p: "♟",
+  R: "♖", N: "♘", B: "♗", Q: "♕", K: "♔", P: "♙"
+};
+
+let board = [
+  ["r","n","b","q","k","b","n","r"],
+  ["p","p","p","p","p","p","p","p"],
+  ["","","","","","","",""],
+  ["","","","","","","",""],
+  ["","","","","","","",""],
+  ["","","","","","","",""],
+  ["P","P","P","P","P","P","P","P"],
+  ["R","N","B","Q","K","B","N","R"]
+];
+
+let selected = null;
+let moves = [];
+let risk = 42;
+
+function renderBoard() {
+  const boardEl = document.getElementById("board");
+  boardEl.innerHTML = "";
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const sq = document.createElement("div");
+      sq.className = "square " + ((r + c) % 2 === 0 ? "light" : "dark");
+      if (selected && selected.r === r && selected.c === c) sq.classList.add("selected");
+      sq.textContent = pieces[board[r][c]] || "";
+      sq.onclick = () => clickSquare(r, c);
+      boardEl.appendChild(sq);
+    }
+  }
+}
+
+function isWhite(piece) {
+  return piece && piece === piece.toUpperCase();
+}
+
+function isBlack(piece) {
+  return piece && piece === piece.toLowerCase();
+}
+
+function clickSquare(r, c) {
+  const piece = board[r][c];
+
+  if (!selected) {
+    if (isWhite(piece)) selected = { r, c };
+    renderBoard();
+    return;
+  }
+
+  const from = selected;
+  const moving = board[from.r][from.c];
+
+  if (isWhite(piece)) {
+    selected = { r, c };
+    renderBoard();
+    return;
+  }
+
+  if (isBasicLegalMove(moving, from.r, from.c, r, c)) {
+    board[r][c] = moving;
+    board[from.r][from.c] = "";
+    moves.push("You: " + moving + " to " + squareName(r, c));
+    selected = null;
+    risk = Math.min(95, risk + Math.floor(Math.random() * 12));
+    updateUI();
+    renderBoard();
+    setTimeout(aiMove, 500);
+  } else {
+    selected = null;
+    renderBoard();
+  }
+}
+
+function isBasicLegalMove(piece, fr, fc, tr, tc) {
+  if (!piece) return false;
+  if (fr === tr && fc === tc) return false;
+  if (isWhite(board[tr][tc])) return false;
+
+  const dr = tr - fr;
+  const dc = tc - fc;
+
+  if (piece === "P") {
+    if (dc === 0 && dr === -1 && board[tr][tc] === "") return true;
+    if (dc === 0 && dr === -2 && fr === 6 && board[5][fc] === "" && board[4][fc] === "") return true;
+    if (Math.abs(dc) === 1 && dr === -1 && isBlack(board[tr][tc])) return true;
+  }
+
+  if (piece === "N") return (Math.abs(dr) === 2 && Math.abs(dc) === 1) || (Math.abs(dr) === 1 && Math.abs(dc) === 2);
+  if (piece === "B") return Math.abs(dr) === Math.abs(dc);
+  if (piece === "R") return dr === 0 || dc === 0;
+  if (piece === "Q") return dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc);
+  if (piece === "K") return Math.abs(dr) <= 1 && Math.abs(dc) <= 1;
+
+  return false;
+}
+
+function aiMove() {
+  const blackPieces = [];
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      if (isBlack(board[r][c])) blackPieces.push({ r, c, piece: board[r][c] });
+    }
+  }
+
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const item = blackPieces[Math.floor(Math.random() * blackPieces.length)];
+    const targets = [
+      [item.r + 1, item.c],
+      [item.r + 1, item.c + 1],
+      [item.r + 1, item.c - 1],
+      [item.r, item.c + 1],
+      [item.r, item.c - 1],
+      [item.r - 1, item.c],
+      [item.r - 1, item.c + 1],
+      [item.r - 1, item.c - 1]
+    ].filter(([r,c]) => r >= 0 && r < 8 && c >= 0 && c < 8 && !isBlack(board[r][c]));
+
+    if (targets.length) {
+      const [tr, tc] = targets[Math.floor(Math.random() * targets.length)];
+      board[tr][tc] = item.piece;
+      board[item.r][item.c] = "";
+      moves.push("AI: " + item.piece + " to " + squareName(tr, tc));
+      updateUI();
+      renderBoard();
+      return;
+    }
+  }
+}
+
+function squareName(r, c) {
+  return "abcdefgh"[c] + (8 - r);
+}
+
+function updateUI() {
+  document.getElementById("risk").textContent = risk;
+  document.getElementById("moves").innerHTML = moves.map(m => `<div class="move"><span>${m}</span></div>`).join("");
+
+  let profile = "Balanced decision-maker. You combine safety with initiative.";
+  if (risk < 45) profile = "Careful strategist. You avoid unnecessary risk, but may miss active opportunities.";
+  if (risk > 70) profile = "Aggressive risk-taker. You create pressure quickly, but should check downside before attacking.";
+
+  document.getElementById("profile").textContent = profile;
+  document.getElementById("coach").innerHTML =
+    "AI Coach insight: your latest moves show a risk score of <strong>" + risk +
+    "</strong>. Decision lesson: before every aggressive move, check what threat your opponent creates next.";
+}
+
+function resetGame() {
+  board = [
+    ["r","n","b","q","k","b","n","r"],
+    ["p","p","p","p","p","p","p","p"],
+    ["","","","","","","",""],
+    ["","","","","","","",""],
+    ["","","","","","","",""],
+    ["","","","","","","",""],
+    ["P","P","P","P","P","P","P","P"],
+    ["R","N","B","Q","K","B","N","R"]
+  ];
+  selected = null;
+  moves = [];
+  risk = 42;
+  updateUI();
+  renderBoard();
+}
+
+renderBoard();
+updateUI();
+</script>
+</body>
+</html>
